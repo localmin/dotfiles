@@ -134,7 +134,7 @@ JSON は jq か Write で書き、壊れた行を作らない。「読了判定:
 書き込みは inbox-capture と同じ **`jq -nc --rawfile body W/body.md` + `op run ... @inkdropapp/mcp-server` の stdio 経路**（sandbox 外で実行）:
 
 - 新規: `create-note`。引数は `body` / `title` / `bookId`（実 `_id`）/ **`status: "active"`**（省略すると `none` になり表示されない）。
-- 追記: `update-note`。引数は `_id` と `_rev`（`note-head.sh` の `id` / `rev`）と `body`。
+- 追記: `update-note`。引数は **`notes` 配列で包む**: `{"notes":[{"_id":…,"_rev":…,"body":…}]}`（`_id` / `_rev` は `note-head.sh` の `id` / `rev`。直下に置くと `expected array … at notes` で弾かれる。詳細は inbox-capture Phase 2）。
 
 応答に `error` が無く、`_id` が返ったことを確かめてから Phase 5 へ進む。
 
