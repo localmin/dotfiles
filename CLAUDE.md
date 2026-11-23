@@ -11,7 +11,7 @@
 
 ## Inkdrop MCP（接続情報）
 
-接続: `localhost:19840`（`@inkdropapp/mcp-server` 経由。この repo の `.mcp.json` が project スコープで提供し、認証は 1Password `op run --env-file=coding-agents/inkdrop.op.env`）
+接続: `localhost:19840`（`@inkdropapp/mcp-server` 経由。認証は 1Password `op run --env-file=coding-agents/inkdrop.op.env`）。**どの CLI でも起動時に MCP 登録しない**（`.mcp.json` は空、Codex は `enabled = false`）——登録すると CLI 起動ごとに 1Password 承認が出る。各 skill が MCP サーバーの stdio へ JSON-RPC を単発で流す。
 
 検索修飾子: `book:` / `tag:` / `status:` / `title:`
 

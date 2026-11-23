@@ -13,9 +13,7 @@ Chrome ウィンドウから URL を取得し、記事を fetch して要約し�
 
 1Password（`op run`）の認証が走るため、CLI ごとに呼び出し方を確認してから始める。
 
-- **Claude Code**: `~/dotfiles/` から `claude` を起動する（`~/dotfiles/.mcp.json` が自動で読まれる）
-- **Codex**: `~/dotfiles/coding-agents/codex/config.toml` の `enabled = false` を削除
-- **Antigravity**: `antigravity mcp enable inkdrop` による常時有効化はしない（無関係な操作でも 1Password が立ち上がる）。代わりに MCP サーバーの stdio へ JSON-RPC を直接流す単発実行にする。
+- **全 CLI 共通（Claude Code / Codex / Antigravity）**: 起動時に Inkdrop MCP を登録しない（`~/dotfiles/.mcp.json` は空、Codex は `enabled = false`、Antigravity は `antigravity mcp enable inkdrop` しない）。登録すると CLI 起動ごとに `op run` が走って 1Password の承認が出る（Claude Code は 1 起動で接続を 2 本張り 2 回）うえ、承認と `npx` 解決が 30 秒に収まらず `CONNECT_TIMEOUT` で結局使えない（2026-11 の MCP ログで確認）。代わりに MCP サーバーの stdio へ JSON-RPC を直接流す単発実行にする。`mcp__inkdrop__*` ツールは前提にしない。
   - 短いクエリ: `echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search-notes","arguments":{"keyword":"..."}}}' | op run --env-file=~/dotfiles/coding-agents/inkdrop.op.env -- npx --prefer-offline -y @inkdropapp/mcp-server`
   - 長いテキスト（ノート本文）は「1Password 認証爆発の防止」の `jq --rawfile` 形式を必ず使う。
 
@@ -188,8 +186,7 @@ Phase 1 で揃った全セクションをまとめて当日ノートに書く。
 ## タイムアウト
 
 - **fetch**: 10 秒（`fetch-batch.sh` が `ax -m 10` で強制。`gh` はタイムアウト指定なし）。リトライしない（「取得失敗の扱い」）。
-- **MCP（Stateless = Antigravity）**: 60 秒（`op run` 認証 + `npx` 起動を含む）。失敗時 1 回だけリトライ可。
-- **MCP（Persistent = Claude / Codex）**: 30 秒。失敗時 1 回だけリトライ可。
+- **MCP（stdio 単発実行、全 CLI 共通）**: 60 秒（`op run` 認証 + `npx` 起動を含む）。失敗時 1 回だけリトライ可。
 
 ## ⚠️ 1Password 認証爆発の防止
 

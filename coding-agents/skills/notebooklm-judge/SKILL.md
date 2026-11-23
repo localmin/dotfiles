@@ -12,9 +12,7 @@ description: Inkdropのタグ別ノート数と追加頻度を集計し、Notebo
 スキル開始前に、各CLIにおける Inkdrop MCP の呼び出し方針を確認すること。
 特に 1Password (`op run`) による認証が走るため、不要なタイミングでの認証ポップアップを防ぐ必要がある。
 
-- **Claude Code**: `~/dotfiles/` から `claude` を起動する（`~/dotfiles/.mcp.json` で自動読み込み）
-- **Codex**: `~/dotfiles/coding-agents/codex/config.toml` の `enabled = false` を削除
-- **Antigravity**:
+- **全 CLI 共通（Claude Code / Codex / Antigravity）**: 起動時に Inkdrop MCP を登録しない（理由と現状は inbox-capture「前提」）。`mcp__inkdrop__*` ツールは前提にせず、以下の stdio 単発実行を使う:
   Antigravity CLI では `antigravity mcp enable inkdrop` による常時有効化は行わないこと（関係ない操作でも 1Password が立ち上がるのを防ぐため）。
   代わりに、一時的なスクリプト等を生成し、以下のように `run_shell_command` 経由で MCP サーバーの stdio に直接 JSON-RPC を流し込んで単発実行（Stateless Invocation）すること。
   例: `echo '{"jsonrpc":"2.0","id":1,"method":"tools/call","params":{"name":"search-notes","arguments":{"keyword":"tag:vibe-coding"}}}' | op run --env-file=~/dotfiles/coding-agents/inkdrop.op.env -- npx --prefer-offline -y @inkdropapp/mcp-server`
@@ -76,8 +74,7 @@ Stateless Invocation は1回あたり起動コスト（認証 + npm 解決）が
 
 ## タイムアウトとリトライ方針
 
-- **MCP 呼び出し (Stateless = Antigravity)**: タイムアウト 60秒（`op run` 認証 + `npx` 起動を含む）。失敗時は1回だけリトライしてよい
-- **MCP 呼び出し (Persistent = Claude / Codex)**: タイムアウト 30秒。失敗時は1回だけリトライしてよい
+- **MCP 呼び出し（stdio 単発実行、全 CLI 共通）**: タイムアウト 60秒（`op run` 認証 + `npx` 起動を含む）。失敗時は1回だけリトライしてよい
 
 ## 注意
 

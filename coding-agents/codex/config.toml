@@ -22,6 +22,8 @@ status_line = ["model-with-reasoning", "current-dir", "git-branch", "project-nam
 
 # Inkdrop MCP server.
 # Secrets are injected by `op run` from 1Password (vault: code, item: Inkdrop Local HTTP Server).
+# Keep it disabled: enabling it runs `op run` (a 1Password prompt) on every Codex launch.
+# Skills reach Inkdrop by piping JSON-RPC to the server's stdio on demand instead.
 [mcp_servers.inkdrop]
 enabled = false
 command = "op"

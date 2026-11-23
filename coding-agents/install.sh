@@ -130,9 +130,10 @@ for skill_dir in "$AGENT_DIR/skills"/*/; do
   link "$skill_dir" "$HOME/.codex/skills/$skill_name"
 done
 
-# 6. Claude Code CLI — do not register the Inkdrop MCP in the user scope
-# Instead, let ~/dotfiles/.mcp.json provide it at project scope
-# (inkdrop is enabled only when Claude is launched from ~/dotfiles)
+# 6. Claude Code CLI — do not register the Inkdrop MCP at any scope
+# A registered server runs `op run` (a 1Password prompt) on every launch, and
+# the prompt plus `npx` resolution overruns the 30s connect timeout anyway.
+# Skills reach Inkdrop by piping JSON-RPC to the server's stdio on demand.
 # Remove any existing user-scope registration (idempotent)
 claude mcp remove inkdrop -s user 2>/dev/null || true
 

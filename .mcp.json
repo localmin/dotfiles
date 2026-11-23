@@ -1,16 +1,3 @@
 {
-  "mcpServers": {
-    "inkdrop": {
-      "type": "stdio",
-      "command": "op",
-      "args": [
-        "run",
-        "--env-file=/Users/localmin/dotfiles/coding-agents/inkdrop.op.env",
-        "--",
-        "npx",
-        "-y",
-        "@inkdropapp/mcp-server"
-      ]
-    }
-  }
+  "mcpServers": {}
 }
