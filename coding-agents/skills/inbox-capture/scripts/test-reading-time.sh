@@ -42,15 +42,16 @@ check "estimate: missing file exits 2" "2" "$?"
 
 # --- estimate: PDFs -----------------------------------------------------
 # Minimal two-page PDF; readable both by pdfinfo and by the raw-byte fallback.
-cat >"$work/two-pages.pdf" <<'PDF'
-%PDF-1.4
-1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj
-2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj
-3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >> endobj
-4 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >> endobj
-trailer << /Root 1 0 R >>
-%%EOF
-PDF
+# printf, not a here-document: bash 3.2 puts here-document temp files under /tmp,
+# which the agent sandbox denies, so the suite would not run there.
+printf '%s\n' \
+  '%PDF-1.4' \
+  '1 0 obj << /Type /Catalog /Pages 2 0 R >> endobj' \
+  '2 0 obj << /Type /Pages /Kids [3 0 R 4 0 R] /Count 2 >> endobj' \
+  '3 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >> endobj' \
+  '4 0 obj << /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] >> endobj' \
+  'trailer << /Root 1 0 R >>' \
+  '%%EOF' >"$work/two-pages.pdf"
 
 check "estimate: PDF at 2 min/page" "4" "$("$rt" estimate "$work/two-pages.pdf")"
 check "estimate: -p overrides min/page" "10" "$("$rt" estimate -p 5 "$work/two-pages.pdf")"

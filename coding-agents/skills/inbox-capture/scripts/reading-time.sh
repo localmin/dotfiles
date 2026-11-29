@@ -75,7 +75,7 @@ cmd_estimate() {
     return 0
   fi
 
-  local total=0 file cjk en pages
+  local total=0 file cjk en counts pages
   for file in "$@"; do
     [ -f "$file" ] || die "no such file: $file"
     case "$file" in
@@ -85,9 +85,11 @@ cmd_estimate() {
       total=$(awk -v t="$total" -v p="$pages" -v m="$PDF_MPP" 'BEGIN { print t + p * m }')
       ;;
     *)
-      read -r cjk en <<EOF
-$(count_text "$file")
-EOF
+      # No here-document: bash 3.2 writes its temp file under /tmp, which the
+      # agent sandbox denies, and the whole estimate then fails.
+      counts=$(count_text "$file")
+      cjk=${counts% *}
+      en=${counts#* }
       total=$(awk -v t="$total" -v c="${cjk:-0}" -v w="${en:-0}" -v cpm="$CJK_CPM" -v wpm="$EN_WPM" \
         'BEGIN { print t + c / cpm + w / wpm }')
       ;;
